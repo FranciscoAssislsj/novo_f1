@@ -1,3 +1,4 @@
+import os
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -74,6 +75,11 @@ def test_current_year_calendar_expires(client, tmp_path):
     )
 
     repository.sessions(2026)
+    # Alinha o mtime do cache ao relógio falso: sem isso, o teste depende da
+    # data real (o arquivo seria "mais novo" que NOW + 2 dias).
+    path = repository.store.path_for(Endpoint.SESSIONS, 2026, "all")
+    os.utime(path, (NOW.timestamp(), NOW.timestamp()))
+
     repository.sessions(2026)
     assert client.get.call_count == 1
 
